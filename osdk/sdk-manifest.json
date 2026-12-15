@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kintai-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKintai",
+  "ontologySha256": "a26da5ed3de53c8edc93d4bd5d4c4b5f26b2584971aadc4efcb7e954a8e84f32",
+  "ontologyMetadataSha256": "7b29c37ed9044b8bdc06ed939654fe73518465389880d5d7e00ca5c2916e54fc",
+  "sdkTreeSha256": "660de9298e24ff4c5a9708a5b1f7c2057081ed4ae781b3fc65d8181a7f516598",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "2dcb2b72584e9ea43d68ec2c4a57ba2d8a3503f055fd11c44d51fd406c945d38"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5ffbd1c35ca95c25fd9b062f71315b7f4874855eb4c489b4fd5c6614b6f95db7"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "77f9fe8a30bb0ea5711571d776bb310fcddb48aed1c738ec6e08d155893e104f"
+    },
+    {
+      "path": "sdk/ontology/actions/appendAuditEntry.ts",
+      "sha256": "bb1251451ce160c041a5c4a94543e1e10d9a50604ffd194e67148b27f6e8828f"
+    },
+    {
+      "path": "sdk/ontology/actions/certifyAttendancePeriod.ts",
+      "sha256": "0d7b7d08a10edaf3b2a34e609611c381bb94c04d8968982c89e344dfc0a2f233"
+    },
+    {
+      "path": "sdk/ontology/actions/holdAttendancePeriod.ts",
+      "sha256": "bf672156b26c6e163724855d853c185a3c8c53766d5c10738d202858ddfabf43"
+    },
+    {
+      "path": "sdk/ontology/actions/publishShift.ts",
+      "sha256": "d6ebdbc9afbb1ed54013b6ce64defea414c6538b6b1eefc8febc895cf11e372a"
+    },
+    {
+      "path": "sdk/ontology/actions/recordPunch.ts",
+      "sha256": "40e490b19bf25b72a6b62e430011ac13d7bdb01da175ace266b436633ff404f4"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "188cf39f5df924d17f6fe7b786a628ffe2906e69451e65f78b9d3ae4c1dfc17e"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "6b57dfb2e4967ac96014241d03ae66f33d9e4b71138441a08fc5f1cb5eea6e00"
+    },
+    {
+      "path": "sdk/ontology/objects/AttendancePeriod.ts",
+      "sha256": "800b4e2b2c7ac19137ab39d6afda7407bad859eb7eb8f1d39ab75d715eefe729"
+    },
+    {
+      "path": "sdk/ontology/objects/AuditLedgerEntry.ts",
+      "sha256": "5451a1b732f92117b86d8c4e5e0b2d3625440eed8d595d4451ef92441c507e11"
+    },
+    {
+      "path": "sdk/ontology/objects/PunchRecord.ts",
+      "sha256": "8b17e182709e0e1a4ca2ec3ad2b92086d9137202d446271d4a8193148c56952b"
+    },
+    {
+      "path": "sdk/ontology/objects/ShiftSchedule.ts",
+      "sha256": "9cb574bece4492e34600d4e445fe56cb21ecd8e8402c75c0158162d8936038ed"
+    },
+    {
+      "path": "sdk/ontology/objects/StatutoryRule.ts",
+      "sha256": "170e393794db59ee50e5f956010e0026d581eddf3f08f19e00093b591ea4c72b"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkedSpan.ts",
+      "sha256": "1f196b001a4f98636a4e47b0d7236ba67f27d19564eb714dc590201161b9048f"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

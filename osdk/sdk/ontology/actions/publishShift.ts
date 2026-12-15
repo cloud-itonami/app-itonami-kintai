@@ -1,0 +1,193 @@
+import type {
+  ActionDefinition,
+  ActionMetadata,
+  ActionParam,
+  ActionReturnTypeForOptions,
+  ApplyActionOptions,
+  ApplyBatchActionOptions,
+} from '@osdk/client';
+import { $osdkMetadata } from '../../OntologyMetadata.js';
+
+export namespace publishShift {
+  // Represents the definition of the parameters for the action
+  export type ParamsDefinition = {
+    createdAt: {
+      displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    egressPermitted: {
+      displayName: 'EgressPermitted';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    executionMode: {
+      displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    isPublished: {
+      displayName: 'IsPublished';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    punchId: {
+      displayName: 'PunchId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    shiftEnd: {
+      displayName: 'ShiftEnd';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    shiftId: {
+      displayName: 'ShiftId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    shiftStart: {
+      displayName: 'ShiftStart';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    shiftType: {
+      displayName: 'ShiftType';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    updatedAt: {
+      displayName: 'UpdatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    validationDigest: {
+      displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    workerId: {
+      displayName: 'WorkerId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+  };
+
+  /**
+   * Publishes a shift schedule entry to the roster, making it available for punch pairing.
+   */
+  export interface Params {
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly punchId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly shiftEnd: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly shiftId: ActionParam.PrimitiveType<'string'>;
+
+    readonly shiftStart: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly shiftType?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly workerId: ActionParam.PrimitiveType<'string'>;
+  }
+
+  // Represents a fqn of the action
+  export interface Signatures {
+    /**
+     * Publishes a shift schedule entry to the roster, making it available for punch pairing.
+     */
+    applyAction<OP extends ApplyActionOptions>(
+      args: publishShift.Params,
+      options?: OP,
+    ): Promise<ActionReturnTypeForOptions<OP>>;
+
+    batchApplyAction<OP extends ApplyBatchActionOptions>(
+      args: ReadonlyArray<publishShift.Params>,
+      options?: OP,
+    ): Promise<ActionReturnTypeForOptions<OP>>;
+  }
+}
+
+/**
+ * Publishes a shift schedule entry to the roster, making it available for punch pairing.
+ *
+ * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
+ * can change the behavior of the applied action. If prefills are configured, null prevents them
+ * from being applied. If a parameter modifies an object's property, null will clear the data from
+ * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [punchId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} shiftEnd
+ * @param {ActionParam.PrimitiveType<"string">} shiftId
+ * @param {ActionParam.PrimitiveType<"timestamp">} shiftStart
+ * @param {ActionParam.PrimitiveType<"string">} [shiftType]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} workerId
+ */
+export interface publishShift extends ActionDefinition<publishShift.Signatures> {
+  __DefinitionMetadata?: {
+    apiName: 'publishShift';
+    description: 'Publishes a shift schedule entry to the roster, making it available for punch pairing.';
+    displayName: 'Publish Shift';
+    modifiedEntities: {
+      ShiftSchedule: {
+        created: true;
+        modified: false;
+      };
+    };
+    parameters: publishShift.ParamsDefinition;
+    rid: 'ri.action.publish-shift';
+    status: 'ACTIVE';
+    type: 'action';
+    unsanitizedApiName: 'publish-shift';
+
+    signatures: publishShift.Signatures;
+  };
+  apiName: 'publishShift';
+  type: 'action';
+  unsanitizedApiName: 'publish-shift';
+  osdkMetadata: typeof $osdkMetadata;
+}
+
+export const publishShift: publishShift = {
+  apiName: 'publishShift',
+  type: 'action',
+  unsanitizedApiName: 'publish-shift',
+  osdkMetadata: $osdkMetadata,
+};
