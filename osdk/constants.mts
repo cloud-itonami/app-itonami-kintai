@@ -2,9 +2,31 @@ export const REPO_FULL_NAME = "cloud-itonami/app-itonami-kintai" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-kintai-v1" as const;
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.kintaiattendancegovernance" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiKintai" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Kintai Attendance & Statutory Compliance Ontology" as const;
-export const ONTOLOGY_SUMMARY = "An ontology modelling punch records, shift schedules, worked spans, statutory rules, and the independent governor that certifies or holds attendance periods under the itonami actor pattern." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Kintai Attendance Governance" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for attendance tracking, statutory working-time compliance, and governor-certified payroll periods in the cloud-itonami fleet." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "kintaiAttendanceGovernanceToRepositoryAnchor",
+    "fromObject": "PunchRecord",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "kintaiAttendanceGovernanceToCanonicalParent",
+    "fromObject": "PunchRecord",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 6 as const;
 export const SDK_PACKAGE_NAME = "@itonami/kintai-attendance-governance-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,33 +39,33 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "PunchRecord": "punchId",
-  "ShiftSchedule": "shiftId",
-  "WorkedSpan": "spanId",
-  "StatutoryRule": "ruleId",
-  "AttendancePeriod": "periodId",
-  "AuditLedgerEntry": "ledgerEntryId"
+  "PunchRecord": "entityId",
+  "WorkedSpan": "entityId",
+  "AttendancePeriod": "entityId",
+  "ShiftSchedule": "entityId",
+  "StatutoryRule": "entityId",
+  "AuditLedgerEntry": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "record-punch": {
     "objectType": "PunchRecord",
-    "primaryKey": "punchId"
+    "primaryKey": "entityId"
   },
   "publish-shift": {
     "objectType": "ShiftSchedule",
-    "primaryKey": "shiftId"
+    "primaryKey": "entityId"
   },
   "certify-attendance-period": {
     "objectType": "AttendancePeriod",
-    "primaryKey": "periodId"
+    "primaryKey": "entityId"
   },
   "hold-attendance-period": {
     "objectType": "AttendancePeriod",
-    "primaryKey": "periodId"
+    "primaryKey": "entityId"
   },
   "append-audit-entry": {
     "objectType": "AuditLedgerEntry",
-    "primaryKey": "ledgerEntryId"
+    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

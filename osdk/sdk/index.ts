@@ -13,6 +13,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AttendancePeriod,
   AuditLedgerEntry,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PunchRecord,
   ShiftSchedule,
   StatutoryRule,

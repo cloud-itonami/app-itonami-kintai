@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordPunch {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace recordPunch {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,10 +53,10 @@ export namespace recordPunch {
       nullable: true;
       type: 'boolean';
     };
-    punchId: {
-      displayName: 'PunchId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     punchTimestamp: {
@@ -57,6 +69,12 @@ export namespace recordPunch {
       displayName: 'PunchType';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     terminalId: {
@@ -86,12 +104,16 @@ export namespace recordPunch {
   };
 
   /**
-   * Accepts a new punch event from a terminal, validates the caller allowlist, and appends to the store.
+   * Records a new clock-in or clock-out event from a terminal or edge endpoint.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -99,11 +121,13 @@ export namespace recordPunch {
 
     readonly isEphemeral?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly punchId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly punchTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly punchType: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly terminalId?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -117,7 +141,7 @@ export namespace recordPunch {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Accepts a new punch event from a terminal, validates the caller allowlist, and appends to the store.
+     * Records a new clock-in or clock-out event from a terminal or edge endpoint.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordPunch.Params,
@@ -132,20 +156,23 @@ export namespace recordPunch {
 }
 
 /**
- * Accepts a new punch event from a terminal, validates the caller allowlist, and appends to the store.
+ * Records a new clock-in or clock-out event from a terminal or edge endpoint.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isEphemeral]
- * @param {ActionParam.PrimitiveType<"string">} punchId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} punchTimestamp
  * @param {ActionParam.PrimitiveType<"string">} punchType
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [terminalId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace recordPunch {
 export interface recordPunch extends ActionDefinition<recordPunch.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordPunch';
-    description: 'Accepts a new punch event from a terminal, validates the caller allowlist, and appends to the store.';
+    description: 'Records a new clock-in or clock-out event from a terminal or edge endpoint.';
     displayName: 'Record Punch';
     modifiedEntities: {
       PunchRecord: {

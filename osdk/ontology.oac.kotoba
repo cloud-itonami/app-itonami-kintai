@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kintai")
   (:iri-base "https://itonami.cloud/ns/kintai-attendance-governance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kintai-attendance-governance/PunchRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kintai-attendance-governance/DomainGovernedArtifact])
-    (:primary-key :kintai-attendance-governance/punchId)
-    (:required [:kintai-attendance-governance/punchId :kintai-attendance-governance/workerId :kintai-attendance-governance/punchTimestamp :kintai-attendance-governance/punchType :kintai-attendance-governance/terminalId :kintai-attendance-governance/isEphemeral])
-    (:invariant "The advisor must never directly certify a period; all certification authority is delegated to the governor.")
-    (:meaning "LLM-driven advisor that interprets raw punch streams and proposes worked spans and period summaries."))
-
-  (class :kintai-attendance-governance/ShiftSchedule
-    (:extends [:kotoba/Resource])
-    (:implements [:kintai-attendance-governance/DomainGovernedArtifact])
-    (:primary-key :kintai-attendance-governance/shiftId)
-    (:required [:kintai-attendance-governance/shiftId :kintai-attendance-governance/workerId :kintai-attendance-governance/shiftStart :kintai-attendance-governance/shiftEnd :kintai-attendance-governance/shiftType :kintai-attendance-governance/isPublished :kintai-attendance-governance/punchId])
-    (:invariant "The governor will not certify a week it could not independently check; no period may be certified without a governor verdict.")
-    (:meaning "Independent actor that re-pairs punches, re-runs statutory rules, and issues the final verdict (commit, approve, or HOLD) on each attendance"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kintai-attendance-governance/entityId)
+    (:required [:kintai-attendance-governance/entityId :kintai-attendance-governance/workerId :kintai-attendance-governance/punchType :kintai-attendance-governance/punchTimestamp :kintai-attendance-governance/terminalId :kintai-attendance-governance/isEphemeral])
+    (:invariant "A period may only be certified when all applicable StatutoryRule instances evaluate to pass and no HOLD condition is active.")
+    (:meaning "Independent governance gate that validates attendance periods against statutory rules before certification."))
 
   (class :kintai-attendance-governance/WorkedSpan
     (:extends [:kotoba/Resource])
-    (:implements [:kintai-attendance-governance/DomainGovernedArtifact])
-    (:primary-key :kintai-attendance-governance/spanId)
-    (:required [:kintai-attendance-governance/spanId :kintai-attendance-governance/workerId :kintai-attendance-governance/spanStart :kintai-attendance-governance/spanEnd :kintai-attendance-governance/totalHours :kintai-attendance-governance/isPaired :kintai-attendance-governance/shiftId])
-    (:invariant "Shift pairing must be deterministic and idempotent; re-running pairing on the same inputs must produce identical spans.")
-    (:meaning "Capability library (kotoba-lang/shift) that converts paired punch records into worked spans aligned to shift schedules."))
-
-  (class :kintai-attendance-governance/StatutoryRule
-    (:extends [:kotoba/Resource])
-    (:implements [:kintai-attendance-governance/DomainGovernedArtifact])
-    (:primary-key :kintai-attendance-governance/ruleId)
-    (:required [:kintai-attendance-governance/ruleId :kintai-attendance-governance/jurisdiction :kintai-attendance-governance/maxDailyHours :kintai-attendance-governance/maxWeeklyHours :kintai-attendance-governance/minRestHours :kintai-attendance-governance/isActive :kintai-attendance-governance/periodId])
-    (:invariant "Statutory rules are evaluated independently of shift pairing; the same rules apply to timesheets that never came from a punch clock.")
-    (:meaning "Capability library (kotoba-lang/worklaw) that encodes jurisdiction-specific statutory working-time rules and evaluates compliance."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kintai-attendance-governance/entityId)
+    (:required [:kintai-attendance-governance/entityId :kintai-attendance-governance/startTimestamp :kintai-attendance-governance/endTimestamp :kintai-attendance-governance/durationMinutes :kintai-attendance-governance/isOvertime :kintai-attendance-governance/workerId])
+    (:invariant "AuditLedgerEntry records are never modified or deleted once appended; the ledger is strictly append-only.")
+    (:meaning "Immutable audit trail ensuring every governance decision is permanently recorded."))
 
   (class :kintai-attendance-governance/AttendancePeriod
     (:extends [:kotoba/Resource])
-    (:implements [:kintai-attendance-governance/DomainGovernedArtifact])
-    (:primary-key :kintai-attendance-governance/periodId)
-    (:required [:kintai-attendance-governance/periodId :kintai-attendance-governance/workerId :kintai-attendance-governance/periodStart :kintai-attendance-governance/periodEnd :kintai-attendance-governance/totalHours :kintai-attendance-governance/governorVerdict :kintai-attendance-governance/isCertified :kintai-attendance-governance/spanId])
-    (:invariant "Entries are immutable once written; no entry may be modified or deleted after sealing.")
-    (:meaning "Append-only, tamper-evident ledger recording all governor decisions, punch submissions, and statutory evaluations."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kintai-attendance-governance/entityId)
+    (:required [:kintai-attendance-governance/entityId :kintai-attendance-governance/periodStart :kintai-attendance-governance/periodEnd :kintai-attendance-governance/workerId :kintai-attendance-governance/totalHours :kintai-attendance-governance/status :kintai-attendance-governance/governorDigest])
+    (:invariant "Every WorkedSpan must have exactly one start punch and one end punch from the same worker; orphaned punches remain unpaired.")
+    (:meaning "Capability that pairs clock-in and clock-out punches into worked spans using the kotoba-lang/shift library."))
+
+  (class :kintai-attendance-governance/ShiftSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kintai-attendance-governance/entityId)
+    (:required [:kintai-attendance-governance/entityId :kintai-attendance-governance/workerId :kintai-attendance-governance/scheduledStart :kintai-attendance-governance/scheduledEnd :kintai-attendance-governance/isPublished :kintai-attendance-governance/shiftType])
+    (:invariant "StatutoryRule evaluation must consider the jurisdiction field and only apply rules matching the period's jurisdiction.")
+    (:meaning "Jurisdiction-aware rule engine that evaluates working-time compliance using kotoba-lang/worklaw."))
+
+  (class :kintai-attendance-governance/StatutoryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kintai-attendance-governance/entityId)
+    (:required [:kintai-attendance-governance/entityId :kintai-attendance-governance/jurisdiction :kintai-attendance-governance/ruleCode :kintai-attendance-governance/maxDailyHours :kintai-attendance-governance/maxWeeklyHours :kintai-attendance-governance/overtimeThreshold :kintai-attendance-governance/isActive])
+    (:invariant "An action may only execute when its validationDigest matches the stored digest on the target object.")
+    (:meaning "Validation digest mechanism binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE execution."))
 
   (class :kintai-attendance-governance/AuditLedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:kintai-attendance-governance/DomainGovernedArtifact])
-    (:primary-key :kintai-attendance-governance/ledgerEntryId)
-    (:required [:kintai-attendance-governance/ledgerEntryId :kintai-attendance-governance/eventType :kintai-attendance-governance/eventTimestamp :kintai-attendance-governance/actorId :kintai-attendance-governance/payloadHash :kintai-attendance-governance/isImmutable :kintai-attendance-governance/periodId])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kintai-attendance-governance/entityId)
+    (:required [:kintai-attendance-governance/entityId :kintai-attendance-governance/actionType :kintai-attendance-governance/actorId :kintai-attendance-governance/decision :kintai-attendance-governance/ledgerTimestamp])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An append-only immutable record in the audit ledger capturing governor decisions, punch submissions, and statutory evaluations."))
+    (:meaning "An append-only immutable record of a governance decision or state transition."))
 
-  (relation :kintai-attendance-governance/workerPunchRecords
+  (relation :kintai-attendance-governance/punchBelongsToPeriod
     (:from :kintai-attendance-governance/PunchRecord)
-    (:to :kintai-attendance-governance/ShiftSchedule)
-    (:foreign-key :kintai-attendance-governance/punchId))
-
-  (relation :kintai-attendance-governance/shiftWorkedSpans
-    (:from :kintai-attendance-governance/ShiftSchedule)
-    (:to :kintai-attendance-governance/WorkedSpan)
-    (:foreign-key :kintai-attendance-governance/shiftId))
-
-  (relation :kintai-attendance-governance/workedSpanPeriods
-    (:from :kintai-attendance-governance/WorkedSpan)
     (:to :kintai-attendance-governance/AttendancePeriod)
-    (:foreign-key :kintai-attendance-governance/spanId))
+    (:foreign-key :kintai-attendance-governance/entityId))
 
-  (relation :kintai-attendance-governance/periodStatutoryRules
-    (:from :kintai-attendance-governance/AttendancePeriod)
-    (:to :kintai-attendance-governance/StatutoryRule)
-    (:foreign-key :kintai-attendance-governance/periodId))
+  (relation :kintai-attendance-governance/workedSpanDerivedFromPunch
+    (:from :kintai-attendance-governance/WorkedSpan)
+    (:to :kintai-attendance-governance/PunchRecord)
+    (:foreign-key :kintai-attendance-governance/entityId))
 
-  (relation :kintai-attendance-governance/ledgerAuditEntries
-    (:from :kintai-attendance-governance/AttendancePeriod)
-    (:to :kintai-attendance-governance/AuditLedgerEntry)
-    (:foreign-key :kintai-attendance-governance/periodId))
+  (relation :kintai-attendance-governance/shiftAssignedToWorker
+    (:from :kintai-attendance-governance/ShiftSchedule)
+    (:to :kintai-attendance-governance/AttendancePeriod)
+    (:foreign-key :kintai-attendance-governance/entityId))
+
+  (relation :kintai-attendance-governance/statutoryRuleGovernsPeriod
+    (:from :kintai-attendance-governance/StatutoryRule)
+    (:to :kintai-attendance-governance/AttendancePeriod)
+    (:foreign-key :kintai-attendance-governance/entityId))
+
+  (relation :kintai-attendance-governance/auditEntryRecordsAction
+    (:from :kintai-attendance-governance/AuditLedgerEntry)
+    (:to :kintai-attendance-governance/AttendancePeriod)
+    (:foreign-key :kintai-attendance-governance/entityId))
+
+  (cross-relation :kintai-attendance-governance/kintaiAttendanceGovernanceToRepositoryAnchor
+    (:from :kintai-attendance-governance/PunchRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kintai-attendance-governance/repositoryAnchorId))
+
+  (cross-relation :kintai-attendance-governance/kintaiAttendanceGovernanceToCanonicalParent
+    (:from :kintai-attendance-governance/PunchRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kintai-attendance-governance/canonicalTargetId))
 
   (action :kintai-attendance-governance/record-punch
     (:target :kintai-attendance-governance/PunchRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Accepts a new punch event from a terminal, validates the caller allowlist, and appends to the store."))
+    (:meaning "Records a new clock-in or clock-out event from a terminal or edge endpoint."))
 
   (action :kintai-attendance-governance/publish-shift
     (:target :kintai-attendance-governance/ShiftSchedule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Publishes a shift schedule entry to the roster, making it available for punch pairing."))
+    (:meaning "Publishes a roster shift schedule to make it visible to workers and the governor."))
 
   (action :kintai-attendance-governance/certify-attendance-period
     (:target :kintai-attendance-governance/AttendancePeriod)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers the governor to re-pair punches, re-run statutory rules, and issue a commit, approve, or HOLD verdict."))
+    (:meaning "Submits an attendance period for governor certification against applicable statutory rules."))
 
   (action :kintai-attendance-governance/hold-attendance-period
     (:target :kintai-attendance-governance/AttendancePeriod)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Places an attendance period under governor hold, preventing certification until resolved."))
+    (:meaning "Places an attendance period on hold when the governor detects a compliance violation."))
 
   (action :kintai-attendance-governance/append-audit-entry
     (:target :kintai-attendance-governance/AuditLedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends an immutable entry to the append-only audit ledger for traceability."))
+    (:meaning "Appends an immutable entry to the audit ledger recording a governance decision."))
 
 )

@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ShiftSchedule } from './ShiftSchedule.js';
-import type { AttendancePeriod } from './AttendancePeriod.js';
+import type { PunchRecord } from './PunchRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +17,33 @@ import type {
 
 export namespace WorkedSpan {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'durationMinutes'
     | 'egressPermitted'
+    | 'endTimestamp'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPaired'
-    | 'shiftId'
-    | 'spanEnd'
-    | 'spanId'
-    | 'spanStart'
-    | 'totalHours'
+    | 'isOvertime'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'startTimestamp'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerId';
 
   export interface Links {
-    readonly attendancePeriods: AttendancePeriod.ObjectSet;
-    readonly shiftSchedules: $SingleLinkAccessor<ShiftSchedule>;
+    readonly workedSpans: PunchRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,9 +53,27 @@ export namespace WorkedSpan {
     /**
      *   property status: active
      *
+     *   display name: 'DurationMinutes'
+     */
+    readonly durationMinutes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EndTimestamp'
+     */
+    readonly endTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -65,39 +89,27 @@ export namespace WorkedSpan {
     /**
      *   property status: active
      *
-     *   display name: 'IsPaired'
+     *   display name: 'IsOvertime'
      */
-    readonly isPaired: $PropType['boolean'] | undefined;
+    readonly isOvertime: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShiftId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly shiftId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpanEnd'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly spanEnd: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpanId'
+     *   display name: 'StartTimestamp'
      */
-    readonly spanId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'SpanStart'
-     */
-    readonly spanStart: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalHours'
-     */
-    readonly totalHours: $PropType['double'] | undefined;
+    readonly startTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +149,16 @@ export interface WorkedSpan extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'WorkedSpan';
-  primaryKeyApiName: 'spanId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: WorkedSpan.ObjectSet;
     props: WorkedSpan.Props;
     linksType: WorkedSpan.Links;
     strictProps: WorkedSpan.StrictProps;
-    requiredProps: 'spanId';
+    requiredProps: 'entityId';
     apiName: 'WorkedSpan';
-    description: 'A computed span of actual worked time derived by the kotoba-lang/shift library from paired punch records against a shift schedule.';
+    description: 'A paired interval between a clock-in and clock-out, computed by the shift capability library.';
     displayName: 'Worked Span';
     icon: {
       type: 'blueprint';
@@ -155,19 +167,24 @@ export interface WorkedSpan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      attendancePeriods: $ObjectMetadata.Link<AttendancePeriod, true>;
-      shiftSchedules: $ObjectMetadata.Link<ShiftSchedule, false>;
+      workedSpans: $ObjectMetadata.Link<PunchRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'spanId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,9 +194,27 @@ export interface WorkedSpan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DurationMinutes'
+       */
+      durationMinutes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EndTimestamp'
+       */
+      endTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,39 +230,27 @@ export interface WorkedSpan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPaired'
+       *   display name: 'IsOvertime'
        */
-      isPaired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isOvertime: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShiftId'
+       *   display name: 'OntologyVerificationState'
        */
-      shiftId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpanEnd'
+       *   display name: 'RepositoryAnchorId'
        */
-      spanEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpanId'
+       *   display name: 'StartTimestamp'
        */
-      spanId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SpanStart'
-       */
-      spanStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalHours'
-       */
-      totalHours: $PropertyDef<'double', 'nullable', 'single'>;
+      startTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +272,7 @@ export interface WorkedSpan extends $ObjectTypeDefinition {
     };
     rid: 'ri.WorkedSpan';
     status: 'ACTIVE';
-    titleProperty: 'spanId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +282,7 @@ export const WorkedSpan = {
   type: 'object',
   apiName: 'WorkedSpan',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'spanId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.WorkedSpan',

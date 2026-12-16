@@ -2,7 +2,7 @@
   "actionTypes": {
     "append-audit-entry": {
       "apiName": "append-audit-entry",
-      "description": "Appends an immutable entry to the append-only audit ledger for traceability.",
+      "description": "Appends an immutable entry to the audit ledger recording a governance decision.",
       "displayName": "Append Audit Entry",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "actionType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActionType",
+          "required": true,
+          "typeClasses": []
+        },
         "actorId": {
           "dataType": {
             "type": "string"
@@ -20,12 +29,30 @@
           "required": true,
           "typeClasses": []
         },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "decision": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Decision",
           "required": true,
           "typeClasses": []
         },
@@ -38,21 +65,12 @@
           "required": true,
           "typeClasses": []
         },
-        "eventTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EventTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "eventType": {
+        "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EventType",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -118,39 +136,30 @@
             }
           }
         },
-        "isImmutable": {
+        "ledgerTimestamp": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "IsImmutable",
+          "displayName": "LedgerTimestamp",
           "required": false,
           "typeClasses": []
         },
-        "ledgerEntryId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LedgerEntryId",
-          "required": true,
-          "typeClasses": []
-        },
-        "payloadHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PayloadHash",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "periodId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PeriodId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -178,7 +187,7 @@
     },
     "certify-attendance-period": {
       "apiName": "certify-attendance-period",
-      "description": "Triggers the governor to re-pair punches, re-run statutory rules, and issue a commit, approve, or HOLD verdict.",
+      "description": "Submits an attendance period for governor certification against applicable statutory rules.",
       "displayName": "Certify Attendance Period",
       "operations": [
         {
@@ -187,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -202,6 +220,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -267,21 +294,21 @@
             }
           }
         },
-        "governorVerdict": {
+        "governorDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GovernorVerdict",
+          "displayName": "GovernorDigest",
           "required": false,
           "typeClasses": []
         },
-        "isCertified": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsCertified",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -294,15 +321,6 @@
           "required": true,
           "typeClasses": []
         },
-        "periodId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PeriodId",
-          "required": true,
-          "typeClasses": []
-        },
         "periodStart": {
           "dataType": {
             "type": "timestamp"
@@ -312,12 +330,21 @@
           "required": true,
           "typeClasses": []
         },
-        "spanId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SpanId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
           "required": false,
           "typeClasses": []
         },
@@ -363,7 +390,7 @@
     },
     "hold-attendance-period": {
       "apiName": "hold-attendance-period",
-      "description": "Places an attendance period under governor hold, preventing certification until resolved.",
+      "description": "Places an attendance period on hold when the governor detects a compliance violation.",
       "displayName": "Hold Attendance Period",
       "operations": [
         {
@@ -372,6 +399,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -387,6 +423,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -452,21 +497,21 @@
             }
           }
         },
-        "governorVerdict": {
+        "governorDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GovernorVerdict",
+          "displayName": "GovernorDigest",
           "required": false,
           "typeClasses": []
         },
-        "isCertified": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsCertified",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -479,15 +524,6 @@
           "required": true,
           "typeClasses": []
         },
-        "periodId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PeriodId",
-          "required": true,
-          "typeClasses": []
-        },
         "periodStart": {
           "dataType": {
             "type": "timestamp"
@@ -497,12 +533,21 @@
           "required": true,
           "typeClasses": []
         },
-        "spanId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SpanId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
           "required": false,
           "typeClasses": []
         },
@@ -548,7 +593,7 @@
     },
     "publish-shift": {
       "apiName": "publish-shift",
-      "description": "Publishes a shift schedule entry to the roster, making it available for punch pairing.",
+      "description": "Publishes a roster shift schedule to make it visible to workers and the governor.",
       "displayName": "Publish Shift",
       "operations": [
         {
@@ -557,6 +602,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -572,6 +626,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -646,39 +709,39 @@
           "required": false,
           "typeClasses": []
         },
-        "punchId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PunchId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "shiftEnd": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ShiftEnd",
-          "required": true,
-          "typeClasses": []
-        },
-        "shiftId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ShiftId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "shiftStart": {
+        "scheduledEnd": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ShiftStart",
+          "displayName": "ScheduledEnd",
+          "required": true,
+          "typeClasses": []
+        },
+        "scheduledStart": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ScheduledStart",
           "required": true,
           "typeClasses": []
         },
@@ -724,7 +787,7 @@
     },
     "record-punch": {
       "apiName": "record-punch",
-      "description": "Accepts a new punch event from a terminal, validates the caller allowlist, and appends to the store.",
+      "description": "Records a new clock-in or clock-out event from a terminal or edge endpoint.",
       "displayName": "Record Punch",
       "operations": [
         {
@@ -733,6 +796,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -748,6 +820,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -822,13 +903,13 @@
           "required": false,
           "typeClasses": []
         },
-        "punchId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PunchId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "punchTimestamp": {
@@ -847,6 +928,15 @@
           "description": "",
           "displayName": "PunchType",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "terminalId": {
@@ -892,117 +982,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kintai under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AttendancePeriod": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1011,27 +1093,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "workedSpans",
+          "apiName": "attendancePeriod",
           "cardinality": "ONE",
-          "displayName": "workedSpans",
-          "foreignKeyPropertyApiName": "spanId",
-          "linkTypeRid": "ri.WorkedSpan.worked-span-periods.AttendancePeriod",
-          "objectTypeApiName": "WorkedSpan",
+          "displayName": "attendancePeriod",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PunchRecord.punch-belongs-to-period.AttendancePeriod",
+          "objectTypeApiName": "PunchRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "statutoryRules",
-          "cardinality": "MANY",
-          "displayName": "statutoryRules",
-          "linkTypeRid": "ri.AttendancePeriod.period-statutory-rules.StatutoryRule",
+          "apiName": "attendancePeriodRef3",
+          "cardinality": "ONE",
+          "displayName": "attendancePeriodRef3",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ShiftSchedule.shift-assigned-to-worker.AttendancePeriod",
+          "objectTypeApiName": "ShiftSchedule",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "attendancePeriodRef4",
+          "cardinality": "ONE",
+          "displayName": "attendancePeriodRef4",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.StatutoryRule.statutory-rule-governs-period.AttendancePeriod",
           "objectTypeApiName": "StatutoryRule",
           "status": "ACTIVE"
         },
         {
-          "apiName": "auditLedgerEntries",
-          "cardinality": "MANY",
-          "displayName": "auditLedgerEntries",
-          "linkTypeRid": "ri.AttendancePeriod.ledger-audit-entries.AuditLedgerEntry",
+          "apiName": "attendancePeriodRef5",
+          "cardinality": "ONE",
+          "displayName": "attendancePeriodRef5",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AuditLedgerEntry.audit-entry-records-action.AttendancePeriod",
           "objectTypeApiName": "AuditLedgerEntry",
           "status": "ACTIVE"
         }
@@ -1040,7 +1133,7 @@
         "aliases": [],
         "apiName": "AttendancePeriod",
         "datasources": [],
-        "description": "A time-bounded aggregation of worked spans for a worker, subject to governor certification or hold.",
+        "description": "A weekly or bi-weekly attendance aggregation subject to governor certification.",
         "displayName": "Attendance Period",
         "icon": {
           "color": "#2D72D2",
@@ -1048,8 +1141,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "periodId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AttendancePeriod.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1068,6 +1173,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.AttendancePeriod.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.AttendancePeriod.entityId",
             "status": {
               "type": "active"
             },
@@ -1098,24 +1215,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governorVerdict": {
+          "governorDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernorVerdict",
-            "rid": "ri.AttendancePeriod.governorVerdict",
+            "displayName": "GovernorDigest",
+            "rid": "ri.AttendancePeriod.governorDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCertified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsCertified",
-            "rid": "ri.AttendancePeriod.isCertified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AttendancePeriod.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1134,18 +1251,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "periodId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PeriodId",
-            "rid": "ri.AttendancePeriod.periodId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "periodStart": {
             "dataType": {
               "type": "timestamp"
@@ -1158,12 +1263,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "spanId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SpanId",
-            "rid": "ri.AttendancePeriod.spanId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AttendancePeriod.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.AttendancePeriod.status",
             "status": {
               "type": "active"
             },
@@ -1221,14 +1338,14 @@
         },
         "rid": "ri.AttendancePeriod",
         "status": "ACTIVE",
-        "titleProperty": "periodId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "AuditLedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1237,11 +1354,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "attendancePeriods",
-          "cardinality": "ONE",
-          "displayName": "attendancePeriods",
-          "foreignKeyPropertyApiName": "periodId",
-          "linkTypeRid": "ri.AttendancePeriod.ledger-audit-entries.AuditLedgerEntry",
+          "apiName": "auditEntries",
+          "cardinality": "MANY",
+          "displayName": "auditEntries",
+          "linkTypeRid": "ri.AuditLedgerEntry.audit-entry-records-action.AttendancePeriod",
           "objectTypeApiName": "AttendancePeriod",
           "status": "ACTIVE"
         }
@@ -1250,7 +1366,7 @@
         "aliases": [],
         "apiName": "AuditLedgerEntry",
         "datasources": [],
-        "description": "An append-only immutable record in the audit ledger capturing governor decisions, punch submissions, and statutory evaluations.",
+        "description": "An append-only immutable record of a governance decision or state transition.",
         "displayName": "Audit Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1258,14 +1374,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "ledgerEntryId",
+        "primaryKey": "entityId",
         "properties": {
+          "actionType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ActionType",
+            "rid": "ri.AuditLedgerEntry.actionType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "actorId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ActorId",
             "rid": "ri.AuditLedgerEntry.actorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuditLedgerEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1284,6 +1424,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "decision": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Decision",
+            "rid": "ri.AuditLedgerEntry.decision",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
@@ -1296,24 +1448,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "eventTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EventTimestamp",
-            "rid": "ri.AuditLedgerEntry.eventTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "eventType": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EventType",
-            "rid": "ri.AuditLedgerEntry.eventType",
+            "displayName": "EntityId",
+            "rid": "ri.AuditLedgerEntry.entityId",
             "status": {
               "type": "active"
             },
@@ -1344,48 +1484,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isImmutable": {
+          "ledgerTimestamp": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsImmutable",
-            "rid": "ri.AuditLedgerEntry.isImmutable",
+            "displayName": "LedgerTimestamp",
+            "rid": "ri.AuditLedgerEntry.ledgerTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ledgerEntryId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LedgerEntryId",
-            "rid": "ri.AuditLedgerEntry.ledgerEntryId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuditLedgerEntry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadHash": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PayloadHash",
-            "rid": "ri.AuditLedgerEntry.payloadHash",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "periodId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PeriodId",
-            "rid": "ri.AuditLedgerEntry.periodId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuditLedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1419,14 +1547,14 @@
         },
         "rid": "ri.AuditLedgerEntry",
         "status": "ACTIVE",
-        "titleProperty": "ledgerEntryId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "PunchRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1435,11 +1563,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "shiftSchedules",
+          "apiName": "punchRecords",
           "cardinality": "MANY",
-          "displayName": "shiftSchedules",
-          "linkTypeRid": "ri.PunchRecord.worker-punch-records.ShiftSchedule",
-          "objectTypeApiName": "ShiftSchedule",
+          "displayName": "punchRecords",
+          "linkTypeRid": "ri.PunchRecord.punch-belongs-to-period.AttendancePeriod",
+          "objectTypeApiName": "AttendancePeriod",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "punchRecord",
+          "cardinality": "ONE",
+          "displayName": "punchRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WorkedSpan.worked-span-derived-from-punch.PunchRecord",
+          "objectTypeApiName": "WorkedSpan",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kintai-attendance-governance-to-repository-anchor.PunchRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kintai-attendance-governance-to-canonical-parent.PunchRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1447,7 +1602,7 @@
         "aliases": [],
         "apiName": "PunchRecord",
         "datasources": [],
-        "description": "An immutable timestamped clock-in or clock-out event submitted by a worker, forming the raw input to the shift engine.",
+        "description": "An immutable timestamped clock-in or clock-out event captured from a terminal or edge endpoint.",
         "displayName": "Punch Record",
         "icon": {
           "color": "#2D72D2",
@@ -1455,8 +1610,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "punchId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PunchRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1475,6 +1642,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.PunchRecord.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.PunchRecord.entityId",
             "status": {
               "type": "active"
             },
@@ -1517,12 +1696,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "punchId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PunchId",
-            "rid": "ri.PunchRecord.punchId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PunchRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1547,6 +1726,18 @@
             },
             "displayName": "PunchType",
             "rid": "ri.PunchRecord.punchType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PunchRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1604,14 +1795,14 @@
         },
         "rid": "ri.PunchRecord",
         "status": "ACTIVE",
-        "titleProperty": "punchId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ShiftSchedule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1620,20 +1811,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "punchRecords",
-          "cardinality": "ONE",
-          "displayName": "punchRecords",
-          "foreignKeyPropertyApiName": "punchId",
-          "linkTypeRid": "ri.PunchRecord.worker-punch-records.ShiftSchedule",
-          "objectTypeApiName": "PunchRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "workedSpans",
+          "apiName": "shiftSchedules",
           "cardinality": "MANY",
-          "displayName": "workedSpans",
-          "linkTypeRid": "ri.ShiftSchedule.shift-worked-spans.WorkedSpan",
-          "objectTypeApiName": "WorkedSpan",
+          "displayName": "shiftSchedules",
+          "linkTypeRid": "ri.ShiftSchedule.shift-assigned-to-worker.AttendancePeriod",
+          "objectTypeApiName": "AttendancePeriod",
           "status": "ACTIVE"
         }
       ],
@@ -1641,7 +1823,7 @@
         "aliases": [],
         "apiName": "ShiftSchedule",
         "datasources": [],
-        "description": "A published roster entry assigning a worker to a specific shift window, used by the shift library to pair punches into worked spans.",
+        "description": "A roster entry assigning expected working hours to a worker for a given day.",
         "displayName": "Shift Schedule",
         "icon": {
           "color": "#2D72D2",
@@ -1649,8 +1831,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "shiftId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ShiftSchedule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1669,6 +1863,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ShiftSchedule.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ShiftSchedule.entityId",
             "status": {
               "type": "active"
             },
@@ -1711,48 +1917,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "punchId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PunchId",
-            "rid": "ri.ShiftSchedule.punchId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ShiftSchedule.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "shiftEnd": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ShiftEnd",
-            "rid": "ri.ShiftSchedule.shiftEnd",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "shiftId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ShiftId",
-            "rid": "ri.ShiftSchedule.shiftId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ShiftSchedule.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "shiftStart": {
+          "scheduledEnd": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ShiftStart",
-            "rid": "ri.ShiftSchedule.shiftStart",
+            "displayName": "ScheduledEnd",
+            "rid": "ri.ShiftSchedule.scheduledEnd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scheduledStart": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ScheduledStart",
+            "rid": "ri.ShiftSchedule.scheduledStart",
             "status": {
               "type": "active"
             },
@@ -1810,14 +2016,14 @@
         },
         "rid": "ri.ShiftSchedule",
         "status": "ACTIVE",
-        "titleProperty": "shiftId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "StatutoryRule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1826,11 +2032,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "attendancePeriods",
-          "cardinality": "ONE",
-          "displayName": "attendancePeriods",
-          "foreignKeyPropertyApiName": "periodId",
-          "linkTypeRid": "ri.AttendancePeriod.period-statutory-rules.StatutoryRule",
+          "apiName": "statutoryRules",
+          "cardinality": "MANY",
+          "displayName": "statutoryRules",
+          "linkTypeRid": "ri.StatutoryRule.statutory-rule-governs-period.AttendancePeriod",
           "objectTypeApiName": "AttendancePeriod",
           "status": "ACTIVE"
         }
@@ -1839,7 +2044,7 @@
         "aliases": [],
         "apiName": "StatutoryRule",
         "datasources": [],
-        "description": "A jurisdiction-specific working-time regulation encoded via kotoba-lang/worklaw, evaluated by the governor during period certification.",
+        "description": "A jurisdiction-specific labor law rule evaluated by the governor during period certification.",
         "displayName": "Statutory Rule",
         "icon": {
           "color": "#2D72D2",
@@ -1847,8 +2052,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "ruleId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StatutoryRule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1867,6 +2084,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.StatutoryRule.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.StatutoryRule.entityId",
             "status": {
               "type": "active"
             },
@@ -1945,36 +2174,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "minRestHours": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StatutoryRule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "overtimeThreshold": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "MinRestHours",
-            "rid": "ri.StatutoryRule.minRestHours",
+            "displayName": "OvertimeThreshold",
+            "rid": "ri.StatutoryRule.overtimeThreshold",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "periodId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PeriodId",
-            "rid": "ri.StatutoryRule.periodId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StatutoryRule.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ruleId": {
+          "ruleCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RuleId",
-            "rid": "ri.StatutoryRule.ruleId",
+            "displayName": "RuleCode",
+            "rid": "ri.StatutoryRule.ruleCode",
             "status": {
               "type": "active"
             },
@@ -2008,14 +2249,14 @@
         },
         "rid": "ri.StatutoryRule",
         "status": "ACTIVE",
-        "titleProperty": "ruleId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "WorkedSpan": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2024,20 +2265,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "shiftSchedules",
-          "cardinality": "ONE",
-          "displayName": "shiftSchedules",
-          "foreignKeyPropertyApiName": "shiftId",
-          "linkTypeRid": "ri.ShiftSchedule.shift-worked-spans.WorkedSpan",
-          "objectTypeApiName": "ShiftSchedule",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "attendancePeriods",
+          "apiName": "workedSpans",
           "cardinality": "MANY",
-          "displayName": "attendancePeriods",
-          "linkTypeRid": "ri.WorkedSpan.worked-span-periods.AttendancePeriod",
-          "objectTypeApiName": "AttendancePeriod",
+          "displayName": "workedSpans",
+          "linkTypeRid": "ri.WorkedSpan.worked-span-derived-from-punch.PunchRecord",
+          "objectTypeApiName": "PunchRecord",
           "status": "ACTIVE"
         }
       ],
@@ -2045,7 +2277,7 @@
         "aliases": [],
         "apiName": "WorkedSpan",
         "datasources": [],
-        "description": "A computed span of actual worked time derived by the kotoba-lang/shift library from paired punch records against a shift schedule.",
+        "description": "A paired interval between a clock-in and clock-out, computed by the shift capability library.",
         "displayName": "Worked Span",
         "icon": {
           "color": "#2D72D2",
@@ -2053,8 +2285,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "spanId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkedSpan.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2067,12 +2311,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "durationMinutes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "DurationMinutes",
+            "rid": "ri.WorkedSpan.durationMinutes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.WorkedSpan.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "endTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EndTimestamp",
+            "rid": "ri.WorkedSpan.endTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.WorkedSpan.entityId",
             "status": {
               "type": "active"
             },
@@ -2103,72 +2383,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPaired": {
+          "isOvertime": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPaired",
-            "rid": "ri.WorkedSpan.isPaired",
+            "displayName": "IsOvertime",
+            "rid": "ri.WorkedSpan.isOvertime",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "shiftId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ShiftId",
-            "rid": "ri.WorkedSpan.shiftId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkedSpan.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "spanEnd": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "SpanEnd",
-            "rid": "ri.WorkedSpan.spanEnd",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "spanId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SpanId",
-            "rid": "ri.WorkedSpan.spanId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkedSpan.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "spanStart": {
+          "startTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SpanStart",
-            "rid": "ri.WorkedSpan.spanStart",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "totalHours": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "TotalHours",
-            "rid": "ri.WorkedSpan.totalHours",
+            "displayName": "StartTimestamp",
+            "rid": "ri.WorkedSpan.startTimestamp",
             "status": {
               "type": "active"
             },
@@ -2214,57 +2470,179 @@
         },
         "rid": "ri.WorkedSpan",
         "status": "ACTIVE",
-        "titleProperty": "spanId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kintaiAttendanceGovernanceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kintaiAttendanceGovernanceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kintai-attendance-governance-to-repository-anchor.PunchRecord",
+          "objectTypeApiName": "PunchRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kintaiAttendanceGovernanceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kintaiAttendanceGovernanceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kintai-attendance-governance-to-canonical-parent.PunchRecord",
+          "objectTypeApiName": "PunchRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKintai",
-    "description": "An ontology modelling punch records, shift schedules, worked spans, statutory rules, and the independent governor that certifies or holds attendance periods under the itonami actor pattern.",
-    "displayName": "Kintai Attendance & Statutory Compliance Ontology",
+    "description": "Ontology for attendance tracking, statutory working-time compliance, and governor-certified payroll periods in the cloud-itonami fleet.",
+    "displayName": "Kintai Attendance Governance",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kintai-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
