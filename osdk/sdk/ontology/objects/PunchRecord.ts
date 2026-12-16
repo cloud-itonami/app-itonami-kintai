@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ShiftSchedule } from './ShiftSchedule.js';
+import type { AttendancePeriod } from './AttendancePeriod.js';
+import type { WorkedSpan } from './WorkedSpan.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +20,36 @@ import type {
 
 export namespace PunchRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isEphemeral'
-    | 'punchId'
+    | 'ontologyVerificationState'
     | 'punchTimestamp'
     | 'punchType'
+    | 'repositoryAnchorId'
     | 'terminalId'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerId';
 
   export interface Links {
-    readonly shiftSchedules: ShiftSchedule.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly punchRecord: $SingleLinkAccessor<WorkedSpan>;
+    readonly punchRecords: AttendancePeriod.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,6 +62,12 @@ export namespace PunchRecord {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -68,9 +89,9 @@ export namespace PunchRecord {
     /**
      *   property status: active
      *
-     *   display name: 'PunchId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly punchId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,6 +104,12 @@ export namespace PunchRecord {
      *   display name: 'PunchType'
      */
     readonly punchType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +155,16 @@ export interface PunchRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PunchRecord';
-  primaryKeyApiName: 'punchId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PunchRecord.ObjectSet;
     props: PunchRecord.Props;
     linksType: PunchRecord.Links;
     strictProps: PunchRecord.StrictProps;
-    requiredProps: 'punchId';
+    requiredProps: 'entityId';
     apiName: 'PunchRecord';
-    description: 'An immutable timestamped clock-in or clock-out event submitted by a worker, forming the raw input to the shift engine.';
+    description: 'An immutable timestamped clock-in or clock-out event captured from a terminal or edge endpoint.';
     displayName: 'Punch Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +173,27 @@ export interface PunchRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      shiftSchedules: $ObjectMetadata.Link<ShiftSchedule, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      punchRecord: $ObjectMetadata.Link<WorkedSpan, false>;
+      punchRecords: $ObjectMetadata.Link<AttendancePeriod, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'punchId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,6 +206,12 @@ export interface PunchRecord extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +233,9 @@ export interface PunchRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PunchId'
+       *   display name: 'OntologyVerificationState'
        */
-      punchId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,6 +248,12 @@ export interface PunchRecord extends $ObjectTypeDefinition {
        *   display name: 'PunchType'
        */
       punchType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +281,7 @@ export interface PunchRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.PunchRecord';
     status: 'ACTIVE';
-    titleProperty: 'punchId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +291,7 @@ export const PunchRecord = {
   type: 'object',
   apiName: 'PunchRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'punchId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PunchRecord',

@@ -17,25 +17,34 @@ import type {
 
 export namespace StatutoryRule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
     | 'jurisdiction'
     | 'maxDailyHours'
     | 'maxWeeklyHours'
-    | 'minRestHours'
-    | 'periodId'
-    | 'ruleId'
+    | 'ontologyVerificationState'
+    | 'overtimeThreshold'
+    | 'repositoryAnchorId'
+    | 'ruleCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly attendancePeriods: $SingleLinkAccessor<AttendancePeriod>;
+    readonly statutoryRules: AttendancePeriod.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,6 +57,12 @@ export namespace StatutoryRule {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -87,21 +102,27 @@ export namespace StatutoryRule {
     /**
      *   property status: active
      *
-     *   display name: 'MinRestHours'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly minRestHours: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeriodId'
+     *   display name: 'OvertimeThreshold'
      */
-    readonly periodId: $PropType['string'] | undefined;
+    readonly overtimeThreshold: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleCode'
+     */
+    readonly ruleCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +156,16 @@ export interface StatutoryRule extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'StatutoryRule';
-  primaryKeyApiName: 'ruleId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: StatutoryRule.ObjectSet;
     props: StatutoryRule.Props;
     linksType: StatutoryRule.Links;
     strictProps: StatutoryRule.StrictProps;
-    requiredProps: 'ruleId';
+    requiredProps: 'entityId';
     apiName: 'StatutoryRule';
-    description: 'A jurisdiction-specific working-time regulation encoded via kotoba-lang/worklaw, evaluated by the governor during period certification.';
+    description: 'A jurisdiction-specific labor law rule evaluated by the governor during period certification.';
     displayName: 'Statutory Rule';
     icon: {
       type: 'blueprint';
@@ -153,18 +174,24 @@ export interface StatutoryRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      attendancePeriods: $ObjectMetadata.Link<AttendancePeriod, false>;
+      statutoryRules: $ObjectMetadata.Link<AttendancePeriod, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'ruleId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,6 +204,12 @@ export interface StatutoryRule extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +249,27 @@ export interface StatutoryRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MinRestHours'
+       *   display name: 'OntologyVerificationState'
        */
-      minRestHours: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeriodId'
+       *   display name: 'OvertimeThreshold'
        */
-      periodId: $PropertyDef<'string', 'nullable', 'single'>;
+      overtimeThreshold: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleId'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleCode'
+       */
+      ruleCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +285,7 @@ export interface StatutoryRule extends $ObjectTypeDefinition {
     };
     rid: 'ri.StatutoryRule';
     status: 'ACTIVE';
-    titleProperty: 'ruleId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +295,7 @@ export const StatutoryRule = {
   type: 'object',
   apiName: 'StatutoryRule',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'ruleId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.StatutoryRule',

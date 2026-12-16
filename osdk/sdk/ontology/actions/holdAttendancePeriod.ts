@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace holdAttendancePeriod {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace holdAttendancePeriod {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,17 +47,17 @@ export namespace holdAttendancePeriod {
       nullable: false;
       type: 'string';
     };
-    governorVerdict: {
-      displayName: 'GovernorVerdict';
+    governorDigest: {
+      displayName: 'GovernorDigest';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    isCertified: {
-      displayName: 'IsCertified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     periodEnd: {
       displayName: 'PeriodEnd';
@@ -53,20 +65,20 @@ export namespace holdAttendancePeriod {
       nullable: false;
       type: 'timestamp';
     };
-    periodId: {
-      displayName: 'PeriodId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     periodStart: {
       displayName: 'PeriodStart';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    spanId: {
-      displayName: 'SpanId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -98,28 +110,32 @@ export namespace holdAttendancePeriod {
   };
 
   /**
-   * Places an attendance period under governor hold, preventing certification until resolved.
+   * Places an attendance period on hold when the governor detects a compliance violation.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorVerdict?: ActionParam.PrimitiveType<'string'> | null;
+    readonly governorDigest?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isCertified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly periodEnd: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly periodId: ActionParam.PrimitiveType<'string'>;
-
     readonly periodStart: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly spanId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalHours?: ActionParam.PrimitiveType<'double'> | null;
 
@@ -133,7 +149,7 @@ export namespace holdAttendancePeriod {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Places an attendance period under governor hold, preventing certification until resolved.
+     * Places an attendance period on hold when the governor detects a compliance violation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: holdAttendancePeriod.Params,
@@ -148,22 +164,24 @@ export namespace holdAttendancePeriod {
 }
 
 /**
- * Places an attendance period under governor hold, preventing certification until resolved.
+ * Places an attendance period on hold when the governor detects a compliance violation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [governorVerdict]
- * @param {ActionParam.PrimitiveType<"boolean">} [isCertified]
+ * @param {ActionParam.PrimitiveType<"string">} [governorDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} periodEnd
- * @param {ActionParam.PrimitiveType<"string">} periodId
  * @param {ActionParam.PrimitiveType<"timestamp">} periodStart
- * @param {ActionParam.PrimitiveType<"string">} [spanId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"double">} [totalHours]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -172,7 +190,7 @@ export namespace holdAttendancePeriod {
 export interface holdAttendancePeriod extends ActionDefinition<holdAttendancePeriod.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'holdAttendancePeriod';
-    description: 'Places an attendance period under governor hold, preventing certification until resolved.';
+    description: 'Places an attendance period on hold when the governor detects a compliance violation.';
     displayName: 'Hold Attendance Period';
     modifiedEntities: {
       AttendancePeriod: {

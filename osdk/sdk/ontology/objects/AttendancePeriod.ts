@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkedSpan } from './WorkedSpan.js';
+import type { PunchRecord } from './PunchRecord.js';
+import type { ShiftSchedule } from './ShiftSchedule.js';
 import type { StatutoryRule } from './StatutoryRule.js';
 import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
 import type {
@@ -19,28 +20,37 @@ import type {
 
 export namespace AttendancePeriod {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorVerdict'
-    | 'isCertified'
+    | 'governorDigest'
+    | 'ontologyVerificationState'
     | 'periodEnd'
-    | 'periodId'
     | 'periodStart'
-    | 'spanId'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'totalHours'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerId';
 
   export interface Links {
-    readonly auditLedgerEntries: AuditLedgerEntry.ObjectSet;
-    readonly statutoryRules: StatutoryRule.ObjectSet;
-    readonly workedSpans: $SingleLinkAccessor<WorkedSpan>;
+    readonly attendancePeriod: $SingleLinkAccessor<PunchRecord>;
+    readonly attendancePeriodRef3: $SingleLinkAccessor<ShiftSchedule>;
+    readonly attendancePeriodRef4: $SingleLinkAccessor<StatutoryRule>;
+    readonly attendancePeriodRef5: $SingleLinkAccessor<AuditLedgerEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +66,12 @@ export namespace AttendancePeriod {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -68,15 +84,15 @@ export namespace AttendancePeriod {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorVerdict'
+     *   display name: 'GovernorDigest'
      */
-    readonly governorVerdict: $PropType['string'] | undefined;
+    readonly governorDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsCertified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCertified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,21 +102,21 @@ export namespace AttendancePeriod {
     /**
      *   property status: active
      *
-     *   display name: 'PeriodId'
-     */
-    readonly periodId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'PeriodStart'
      */
     readonly periodStart: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpanId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly spanId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,16 +162,16 @@ export interface AttendancePeriod extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AttendancePeriod';
-  primaryKeyApiName: 'periodId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AttendancePeriod.ObjectSet;
     props: AttendancePeriod.Props;
     linksType: AttendancePeriod.Links;
     strictProps: AttendancePeriod.StrictProps;
-    requiredProps: 'periodId';
+    requiredProps: 'entityId';
     apiName: 'AttendancePeriod';
-    description: 'A time-bounded aggregation of worked spans for a worker, subject to governor certification or hold.';
+    description: 'A weekly or bi-weekly attendance aggregation subject to governor certification.';
     displayName: 'Attendance Period';
     icon: {
       type: 'blueprint';
@@ -164,20 +180,27 @@ export interface AttendancePeriod extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditLedgerEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
-      statutoryRules: $ObjectMetadata.Link<StatutoryRule, true>;
-      workedSpans: $ObjectMetadata.Link<WorkedSpan, false>;
+      attendancePeriod: $ObjectMetadata.Link<PunchRecord, false>;
+      attendancePeriodRef3: $ObjectMetadata.Link<ShiftSchedule, false>;
+      attendancePeriodRef4: $ObjectMetadata.Link<StatutoryRule, false>;
+      attendancePeriodRef5: $ObjectMetadata.Link<AuditLedgerEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'periodId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,6 +216,12 @@ export interface AttendancePeriod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -205,15 +234,15 @@ export interface AttendancePeriod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorVerdict'
+       *   display name: 'GovernorDigest'
        */
-      governorVerdict: $PropertyDef<'string', 'nullable', 'single'>;
+      governorDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsCertified'
+       *   display name: 'OntologyVerificationState'
        */
-      isCertified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,21 +252,21 @@ export interface AttendancePeriod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PeriodId'
-       */
-      periodId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'PeriodStart'
        */
       periodStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpanId'
+       *   display name: 'RepositoryAnchorId'
        */
-      spanId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -265,7 +294,7 @@ export interface AttendancePeriod extends $ObjectTypeDefinition {
     };
     rid: 'ri.AttendancePeriod';
     status: 'ACTIVE';
-    titleProperty: 'periodId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +304,7 @@ export const AttendancePeriod = {
   type: 'object',
   apiName: 'AttendancePeriod',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'periodId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AttendancePeriod',

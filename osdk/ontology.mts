@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kintai under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,46 +128,24 @@ export const objPunchRecord = defineObject({
   apiName: "PunchRecord",
   displayName: "Punch Record",
   pluralDisplayName: "Punch Records",
-  description: "An immutable timestamped clock-in or clock-out event submitted by a worker, forming the raw input to the shift engine.",
-  primaryKeyPropertyApiName: "punchId",
-  titlePropertyApiName: "punchId",
+  description: "An immutable timestamped clock-in or clock-out event captured from a terminal or edge endpoint.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    punchId: str(),
+    entityId: str(),
     workerId: str(),
-    punchTimestamp: ts(),
     punchType: str(),
+    punchTimestamp: ts(),
     terminalId: str(),
     isEphemeral: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objShiftSchedule = defineObject({
-  apiName: "ShiftSchedule",
-  displayName: "Shift Schedule",
-  pluralDisplayName: "Shift Schedules",
-  description: "A published roster entry assigning a worker to a specific shift window, used by the shift library to pair punches into worked spans.",
-  primaryKeyPropertyApiName: "shiftId",
-  titlePropertyApiName: "shiftId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    shiftId: str(),
-    workerId: str(),
-    shiftStart: ts(),
-    shiftEnd: ts(),
-    shiftType: str(),
-    isPublished: bool(),
-    punchId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,47 +155,24 @@ export const objWorkedSpan = defineObject({
   apiName: "WorkedSpan",
   displayName: "Worked Span",
   pluralDisplayName: "Worked Spans",
-  description: "A computed span of actual worked time derived by the kotoba-lang/shift library from paired punch records against a shift schedule.",
-  primaryKeyPropertyApiName: "spanId",
-  titlePropertyApiName: "spanId",
+  description: "A paired interval between a clock-in and clock-out, computed by the shift capability library.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    spanId: str(),
+    entityId: str(),
+    startTimestamp: ts(),
+    endTimestamp: ts(),
+    durationMinutes: int(),
+    isOvertime: bool(),
     workerId: str(),
-    spanStart: ts(),
-    spanEnd: ts(),
-    totalHours: dbl(),
-    isPaired: bool(),
-    shiftId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objStatutoryRule = defineObject({
-  apiName: "StatutoryRule",
-  displayName: "Statutory Rule",
-  pluralDisplayName: "Statutory Rules",
-  description: "A jurisdiction-specific working-time regulation encoded via kotoba-lang/worklaw, evaluated by the governor during period certification.",
-  primaryKeyPropertyApiName: "ruleId",
-  titlePropertyApiName: "ruleId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    ruleId: str(),
-    jurisdiction: str(),
-    maxDailyHours: dbl(),
-    maxWeeklyHours: dbl(),
-    minRestHours: dbl(),
-    isActive: bool(),
-    periodId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,23 +182,80 @@ export const objAttendancePeriod = defineObject({
   apiName: "AttendancePeriod",
   displayName: "Attendance Period",
   pluralDisplayName: "Attendance Periods",
-  description: "A time-bounded aggregation of worked spans for a worker, subject to governor certification or hold.",
-  primaryKeyPropertyApiName: "periodId",
-  titlePropertyApiName: "periodId",
+  description: "A weekly or bi-weekly attendance aggregation subject to governor certification.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    periodId: str(),
-    workerId: str(),
+    entityId: str(),
     periodStart: ts(),
     periodEnd: ts(),
+    workerId: str(),
     totalHours: dbl(),
-    governorVerdict: str(),
-    isCertified: bool(),
-    spanId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    status: str(),
+    governorDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objShiftSchedule = defineObject({
+  apiName: "ShiftSchedule",
+  displayName: "Shift Schedule",
+  pluralDisplayName: "Shift Schedules",
+  description: "A roster entry assigning expected working hours to a worker for a given day.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    workerId: str(),
+    scheduledStart: ts(),
+    scheduledEnd: ts(),
+    isPublished: bool(),
+    shiftType: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStatutoryRule = defineObject({
+  apiName: "StatutoryRule",
+  displayName: "Statutory Rule",
+  pluralDisplayName: "Statutory Rules",
+  description: "A jurisdiction-specific labor law rule evaluated by the governor during period certification.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    jurisdiction: str(),
+    ruleCode: str(),
+    maxDailyHours: dbl(),
+    maxWeeklyHours: dbl(),
+    overtimeThreshold: dbl(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -209,40 +265,32 @@ export const objAuditLedgerEntry = defineObject({
   apiName: "AuditLedgerEntry",
   displayName: "Audit Ledger Entry",
   pluralDisplayName: "Audit Ledger Entrys",
-  description: "An append-only immutable record in the audit ledger capturing governor decisions, punch submissions, and statutory evaluations.",
-  primaryKeyPropertyApiName: "ledgerEntryId",
-  titlePropertyApiName: "ledgerEntryId",
+  description: "An append-only immutable record of a governance decision or state transition.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ledgerEntryId: str(),
-    eventType: str(),
-    eventTimestamp: ts(),
+    entityId: str(),
+    actionType: str(),
     actorId: str(),
-    payloadHash: str(),
-    isImmutable: bool(),
-    periodId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    decision: str(),
+    ledgerTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkWorkerPunchRecords = defineLink({
-  apiName: "workerPunchRecords",
+export const linkPunchBelongsToPeriod = defineLink({
+  apiName: "punchBelongsToPeriod",
   one: {
     object: objPunchRecord,
-    metadata: {
-      apiName: "shiftSchedules",
-      displayName: "shiftSchedules",
-      pluralDisplayName: "shiftSchedules",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objShiftSchedule,
     metadata: {
       apiName: "punchRecords",
       displayName: "punchRecords",
@@ -250,13 +298,22 @@ export const linkWorkerPunchRecords = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "punchId",
+  toMany: {
+    object: objAttendancePeriod,
+    metadata: {
+      apiName: "attendancePeriod",
+      displayName: "attendancePeriod",
+      pluralDisplayName: "attendancePeriod",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkShiftWorkedSpans = defineLink({
-  apiName: "shiftWorkedSpans",
+export const linkWorkedSpanDerivedFromPunch = defineLink({
+  apiName: "workedSpanDerivedFromPunch",
   one: {
-    object: objShiftSchedule,
+    object: objWorkedSpan,
     metadata: {
       apiName: "workedSpans",
       displayName: "workedSpans",
@@ -265,7 +322,21 @@ export const linkShiftWorkedSpans = defineLink({
     },
   },
   toMany: {
-    object: objWorkedSpan,
+    object: objPunchRecord,
+    metadata: {
+      apiName: "punchRecord",
+      displayName: "punchRecord",
+      pluralDisplayName: "punchRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkShiftAssignedToWorker = defineLink({
+  apiName: "shiftAssignedToWorker",
+  one: {
+    object: objShiftSchedule,
     metadata: {
       apiName: "shiftSchedules",
       displayName: "shiftSchedules",
@@ -273,36 +344,22 @@ export const linkShiftWorkedSpans = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "shiftId",
-});
-
-export const linkWorkedSpanPeriods = defineLink({
-  apiName: "workedSpanPeriods",
-  one: {
-    object: objWorkedSpan,
-    metadata: {
-      apiName: "attendancePeriods",
-      displayName: "attendancePeriods",
-      pluralDisplayName: "attendancePeriods",
-      visibility: "NORMAL",
-    },
-  },
   toMany: {
     object: objAttendancePeriod,
     metadata: {
-      apiName: "workedSpans",
-      displayName: "workedSpans",
-      pluralDisplayName: "workedSpans",
+      apiName: "attendancePeriodRef3",
+      displayName: "attendancePeriodRef3",
+      pluralDisplayName: "attendancePeriodRef3",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "spanId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkPeriodStatutoryRules = defineLink({
-  apiName: "periodStatutoryRules",
+export const linkStatutoryRuleGovernsPeriod = defineLink({
+  apiName: "statutoryRuleGovernsPeriod",
   one: {
-    object: objAttendancePeriod,
+    object: objStatutoryRule,
     metadata: {
       apiName: "statutoryRules",
       displayName: "statutoryRules",
@@ -311,51 +368,97 @@ export const linkPeriodStatutoryRules = defineLink({
     },
   },
   toMany: {
-    object: objStatutoryRule,
+    object: objAttendancePeriod,
     metadata: {
-      apiName: "attendancePeriods",
-      displayName: "attendancePeriods",
-      pluralDisplayName: "attendancePeriods",
+      apiName: "attendancePeriodRef4",
+      displayName: "attendancePeriodRef4",
+      pluralDisplayName: "attendancePeriodRef4",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "periodId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkLedgerAuditEntries = defineLink({
-  apiName: "ledgerAuditEntries",
+export const linkAuditEntryRecordsAction = defineLink({
+  apiName: "auditEntryRecordsAction",
   one: {
-    object: objAttendancePeriod,
+    object: objAuditLedgerEntry,
     metadata: {
-      apiName: "auditLedgerEntries",
-      displayName: "auditLedgerEntries",
-      pluralDisplayName: "auditLedgerEntries",
+      apiName: "auditEntries",
+      displayName: "auditEntries",
+      pluralDisplayName: "auditEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAuditLedgerEntry,
+    object: objAttendancePeriod,
     metadata: {
-      apiName: "attendancePeriods",
-      displayName: "attendancePeriods",
-      pluralDisplayName: "attendancePeriods",
+      apiName: "attendancePeriodRef5",
+      displayName: "attendancePeriodRef5",
+      pluralDisplayName: "attendancePeriodRef5",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "periodId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kintaiAttendanceGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kintaiAttendanceGovernanceGovernedRecords",
+      displayName: "kintaiAttendanceGovernanceGovernedRecords",
+      pluralDisplayName: "kintaiAttendanceGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPunchRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kintaiAttendanceGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kintaiAttendanceGovernanceDomainItems",
+      displayName: "kintaiAttendanceGovernanceDomainItems",
+      pluralDisplayName: "kintaiAttendanceGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPunchRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRecordPunch = defineCreateObjectAction({
   objectType: objPunchRecord,
   apiName: "record-punch",
   displayName: "Record Punch",
-  description: "Accepts a new punch event from a terminal, validates the caller allowlist, and appends to the store.",
+  description: "Records a new clock-in or clock-out event from a terminal or edge endpoint.",
   status: "active",
   parameterConfiguration: {
-    punchId: reqStr(),
+    entityId: reqStr(),
     workerId: reqStr(),
-    punchTimestamp: reqTs(),
     punchType: reqStr(),
+    punchTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -368,13 +471,13 @@ export const actionPublishShift = defineCreateObjectAction({
   objectType: objShiftSchedule,
   apiName: "publish-shift",
   displayName: "Publish Shift",
-  description: "Publishes a shift schedule entry to the roster, making it available for punch pairing.",
+  description: "Publishes a roster shift schedule to make it visible to workers and the governor.",
   status: "active",
   parameterConfiguration: {
-    shiftId: reqStr(),
+    entityId: reqStr(),
     workerId: reqStr(),
-    shiftStart: reqTs(),
-    shiftEnd: reqTs(),
+    scheduledStart: reqTs(),
+    scheduledEnd: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -387,13 +490,13 @@ export const actionCertifyAttendancePeriod = defineCreateObjectAction({
   objectType: objAttendancePeriod,
   apiName: "certify-attendance-period",
   displayName: "Certify Attendance Period",
-  description: "Triggers the governor to re-pair punches, re-run statutory rules, and issue a commit, approve, or HOLD verdict.",
+  description: "Submits an attendance period for governor certification against applicable statutory rules.",
   status: "active",
   parameterConfiguration: {
-    periodId: reqStr(),
-    workerId: reqStr(),
+    entityId: reqStr(),
     periodStart: reqTs(),
     periodEnd: reqTs(),
+    workerId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -406,13 +509,13 @@ export const actionHoldAttendancePeriod = defineCreateObjectAction({
   objectType: objAttendancePeriod,
   apiName: "hold-attendance-period",
   displayName: "Hold Attendance Period",
-  description: "Places an attendance period under governor hold, preventing certification until resolved.",
+  description: "Places an attendance period on hold when the governor detects a compliance violation.",
   status: "active",
   parameterConfiguration: {
-    periodId: reqStr(),
-    workerId: reqStr(),
+    entityId: reqStr(),
     periodStart: reqTs(),
     periodEnd: reqTs(),
+    workerId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -425,13 +528,13 @@ export const actionAppendAuditEntry = defineCreateObjectAction({
   objectType: objAuditLedgerEntry,
   apiName: "append-audit-entry",
   displayName: "Append Audit Entry",
-  description: "Appends an immutable entry to the append-only audit ledger for traceability.",
+  description: "Appends an immutable entry to the audit ledger recording a governance decision.",
   status: "active",
   parameterConfiguration: {
-    ledgerEntryId: reqStr(),
-    eventType: reqStr(),
-    eventTimestamp: reqTs(),
+    entityId: reqStr(),
+    actionType: reqStr(),
     actorId: reqStr(),
+    decision: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

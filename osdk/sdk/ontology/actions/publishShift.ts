@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishShift {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace publishShift {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,26 +53,26 @@ export namespace publishShift {
       nullable: true;
       type: 'boolean';
     };
-    punchId: {
-      displayName: 'PunchId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    shiftEnd: {
-      displayName: 'ShiftEnd';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    scheduledEnd: {
+      displayName: 'ScheduledEnd';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    shiftId: {
-      displayName: 'ShiftId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    shiftStart: {
-      displayName: 'ShiftStart';
+    scheduledStart: {
+      displayName: 'ScheduledStart';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -92,12 +104,16 @@ export namespace publishShift {
   };
 
   /**
-   * Publishes a shift schedule entry to the roster, making it available for punch pairing.
+   * Publishes a roster shift schedule to make it visible to workers and the governor.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -105,13 +121,13 @@ export namespace publishShift {
 
     readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly punchId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly shiftEnd: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly shiftId: ActionParam.PrimitiveType<'string'>;
+    readonly scheduledEnd: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly shiftStart: ActionParam.PrimitiveType<'timestamp'>;
+    readonly scheduledStart: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly shiftType?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -125,7 +141,7 @@ export namespace publishShift {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publishes a shift schedule entry to the roster, making it available for punch pairing.
+     * Publishes a roster shift schedule to make it visible to workers and the governor.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishShift.Params,
@@ -140,21 +156,23 @@ export namespace publishShift {
 }
 
 /**
- * Publishes a shift schedule entry to the roster, making it available for punch pairing.
+ * Publishes a roster shift schedule to make it visible to workers and the governor.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} [punchId]
- * @param {ActionParam.PrimitiveType<"timestamp">} shiftEnd
- * @param {ActionParam.PrimitiveType<"string">} shiftId
- * @param {ActionParam.PrimitiveType<"timestamp">} shiftStart
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} scheduledEnd
+ * @param {ActionParam.PrimitiveType<"timestamp">} scheduledStart
  * @param {ActionParam.PrimitiveType<"string">} [shiftType]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +181,7 @@ export namespace publishShift {
 export interface publishShift extends ActionDefinition<publishShift.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishShift';
-    description: 'Publishes a shift schedule entry to the roster, making it available for punch pairing.';
+    description: 'Publishes a roster shift schedule to make it visible to workers and the governor.';
     displayName: 'Publish Shift';
     modifiedEntities: {
       ShiftSchedule: {

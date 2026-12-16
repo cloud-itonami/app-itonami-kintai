@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PunchRecord } from './PunchRecord.js';
-import type { WorkedSpan } from './WorkedSpan.js';
+import type { AttendancePeriod } from './AttendancePeriod.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +17,33 @@ import type {
 
 export namespace ShiftSchedule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
-    | 'punchId'
-    | 'shiftEnd'
-    | 'shiftId'
-    | 'shiftStart'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'scheduledEnd'
+    | 'scheduledStart'
     | 'shiftType'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerId';
 
   export interface Links {
-    readonly punchRecords: $SingleLinkAccessor<PunchRecord>;
-    readonly workedSpans: WorkedSpan.ObjectSet;
+    readonly shiftSchedules: AttendancePeriod.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,6 +56,12 @@ export namespace ShiftSchedule {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -71,27 +83,27 @@ export namespace ShiftSchedule {
     /**
      *   property status: active
      *
-     *   display name: 'PunchId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly punchId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShiftEnd'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly shiftEnd: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShiftId'
+     *   display name: 'ScheduledEnd'
      */
-    readonly shiftId: $PropType['string'];
+    readonly scheduledEnd: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShiftStart'
+     *   display name: 'ScheduledStart'
      */
-    readonly shiftStart: $PropType['timestamp'] | undefined;
+    readonly scheduledStart: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +149,16 @@ export interface ShiftSchedule extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ShiftSchedule';
-  primaryKeyApiName: 'shiftId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ShiftSchedule.ObjectSet;
     props: ShiftSchedule.Props;
     linksType: ShiftSchedule.Links;
     strictProps: ShiftSchedule.StrictProps;
-    requiredProps: 'shiftId';
+    requiredProps: 'entityId';
     apiName: 'ShiftSchedule';
-    description: 'A published roster entry assigning a worker to a specific shift window, used by the shift library to pair punches into worked spans.';
+    description: 'A roster entry assigning expected working hours to a worker for a given day.';
     displayName: 'Shift Schedule';
     icon: {
       type: 'blueprint';
@@ -155,19 +167,24 @@ export interface ShiftSchedule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      punchRecords: $ObjectMetadata.Link<PunchRecord, false>;
-      workedSpans: $ObjectMetadata.Link<WorkedSpan, true>;
+      shiftSchedules: $ObjectMetadata.Link<AttendancePeriod, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'shiftId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,6 +197,12 @@ export interface ShiftSchedule extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,27 +224,27 @@ export interface ShiftSchedule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PunchId'
+       *   display name: 'OntologyVerificationState'
        */
-      punchId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShiftEnd'
+       *   display name: 'RepositoryAnchorId'
        */
-      shiftEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShiftId'
+       *   display name: 'ScheduledEnd'
        */
-      shiftId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      scheduledEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShiftStart'
+       *   display name: 'ScheduledStart'
        */
-      shiftStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      scheduledStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +272,7 @@ export interface ShiftSchedule extends $ObjectTypeDefinition {
     };
     rid: 'ri.ShiftSchedule';
     status: 'ACTIVE';
-    titleProperty: 'shiftId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +282,7 @@ export const ShiftSchedule = {
   type: 'object',
   apiName: 'ShiftSchedule',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'shiftId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ShiftSchedule',
